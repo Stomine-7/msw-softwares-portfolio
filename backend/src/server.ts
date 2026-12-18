@@ -383,8 +383,6 @@ const sessionStore = new PgSession({
 app.use(helmet());
 
 // Cross-Origin Resource Sharing.
-// Set CORS_ORIGINS in .env as a comma-separated list of exact origins,
-// e.g. CORS_ORIGINS=https://www.example.com,https://example.com
 const allowedOrigins = (
     process.env.CORS_ORIGINS ??
     "http://127.0.0.1:5500,http://localhost:5500"
@@ -393,47 +391,12 @@ const allowedOrigins = (
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-app.use(cors((req, callback) => {
-    const publicFileReadPath = ["/api/site-settings", "/api/updates"].includes(req.path);
-    const origin = req.get("Origin");
-    let isLocalOrigin = false;
-    if (origin && origin !== "null") {
-        try {
-            const parsedOrigin = new URL(origin);
-            isLocalOrigin =
-                ["http:", "https:"].includes(parsedOrigin.protocol) &&
-                ["localhost", "127.0.0.1", "[::1]"].includes(parsedOrigin.hostname);
-        } catch {
-            isLocalOrigin = false;
-        }
-    }
-
-    const publicFileRead =
-        (origin === "null" || isLocalOrigin) &&
-        publicFileReadPath &&
-        (
-            req.method === "GET" ||
-            (
-                req.method === "OPTIONS" &&
-                req.get("Access-Control-Request-Method") === "GET"
-            )
-        );
-
-    callback(null, publicFileRead
-        ? {
-            origin: origin!,
-            methods: ["GET"],
-            allowedHeaders: ["Cache-Control", "Pragma"],
-            credentials: false
-        }
-        : {
-            origin: allowedOrigins,
-            methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-            allowedHeaders: ["Content-Type", "Idempotency-Key"],
-            credentials: true
-        });
+app.use(cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Idempotency-Key", "Cache-Control", "Pragma"],
+    credentials: true
 }));
-
 
 // =============================================
 // RESEND EMAIL DELIVERY WEBHOOK
@@ -1175,12 +1138,12 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     rolling: true,
-    cookie: {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 30 * 60 * 1000
-    }
+   cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 30 * 60 * 1000
+}
 }));
 
 // Limit repeated authentication attempts
@@ -2716,6 +2679,7 @@ app.get("/api/auth/me", requireAdmin, async (req: Request, res: Response) => {
 });
 
 
+
 // Administrator logout
 app.post("/api/auth/logout", requireAdmin, (req: Request, res: Response) => {
     req.session.destroy((error) => {
@@ -2732,7 +2696,7 @@ app.post("/api/auth/logout", requireAdmin, (req: Request, res: Response) => {
         res.clearCookie("msw.sid", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
             path: "/"
         });
 
@@ -3032,7 +2996,12 @@ app.post(
                 return;
             }
 
-            res.clearCookie("msw.sid");
+            res.clearCookie("msw.sid", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/"
+});
 
             res.json({
                 success: true,
