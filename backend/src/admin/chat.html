@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>MSW Chat | Administrator Portal</title>
+    <link rel="stylesheet" href="../../../notifications.css">
+    <link rel="stylesheet" href="/admin/chat.css">
+    <script src="/admin/chat-theme.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/site-settings.js" defer></script>
+</head>
+<body>
+    <main class="chat-app">
+        <header class="chat-header">
+            <div class="brand">
+                <span class="brand-mark" data-site-logo-mark="MSW" aria-hidden="true">MSW</span>
+                <div>
+                    <h1>MSW Chat</h1>
+                    <p>Administrator messaging</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span id="currentAdminName" class="current-admin"></span>
+                <a href="/admin/" class="back-link" aria-label="Back to dashboard">&larr;</a>
+                <button id="logoutButton" class="button button-outline" type="button">
+                    Sign out
+                </button>
+            </div>
+        </header>
+
+        <section id="loadingScreen" class="status-screen">
+            <div class="spinner"></div>
+            <p>Verifying administrator session...</p>
+        </section>
+
+        <section id="errorScreen" class="status-screen" hidden>
+            <h2>Unable to open MSW Chat</h2>
+            <p id="errorMessage">Your administrator session could not be verified.</p>
+            <a href="/admin/" class="button">Return to administrator dashboard</a>
+        </section>
+
+        <section id="chatLayout" class="chat-layout" hidden>
+            <aside class="conversation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Conversations</h2>
+                        <p>Your administrator chats</p>
+                    </div>
+                    <button id="refreshButton" class="icon-button" type="button"
+                        title="Refresh conversations" aria-label="Refresh conversations">
+                        &#8635;
+                    </button>
+                </div>
+
+                <div class="conversation-actions">
+                    <button id="newGroupButton" class="button" type="button">
+                        + New group
+                    </button>
+                    <button id="newPrivateButton" class="button button-secondary" type="button">
+                        + Private chat
+                    </button>
+                </div>
+
+                <section class="profile-section" aria-labelledby="profileHeading">
+                    <h3 id="profileHeading">My Profile</h3>
+
+                    <div class="profile-picture-row">
+                        <img id="profilePicturePreview"
+                            class="profile-picture"
+                            src="/assets/badges/admin-grey.svg"
+                            alt="Administrator profile picture">
+
+                        <div class="profile-picture-details">
+                            <span id="profilePictureStatus">No profile picture selected</span>
+                            <label class="button button-secondary profile-upload-label"
+                                for="profilePictureInput">Choose picture</label>
+                            <input id="profilePictureInput"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                hidden>
+                        </div>
+                    </div>
+
+                    <div class="profile-picture-actions">
+                        <button id="uploadProfilePictureButton"
+                            class="button"
+                            type="button" disabled>Upload picture</button>
+                        <button id="removeProfilePictureButton"
+                            class="button button-outline"
+                            type="button" disabled>Remove</button>
+                    </div>
+                    <p class="profile-picture-note">
+                        JPEG, PNG or WebP. Maximum file size: 2 MB.
+                    </p>
+                </section>
+
+                <section class="presence-panel" aria-labelledby="onlineHeading">
+                    <div class="presence-panel-heading">
+                        <div>
+                            <h3 id="onlineHeading">Online now</h3>
+                            <p>Administrators active in MSW Chat</p>
+                        </div>
+                        <span id="onlineAdminCount" class="presence-count" aria-label="Administrators online">0</span>
+                    </div>
+                    <div id="onlineAdministratorList" class="online-admin-list" role="list" aria-live="polite">
+                        <p class="empty-state">Checking online status...</p>
+                    </div>
+                </section>
+
+                <div id="conversationList" class="conversation-list">
+                    <p class="empty-state">Loading conversations...</p>
+                </div>
+            </aside>
+
+            <section class="message-panel">
+                <div id="welcomePanel" class="welcome-panel">
+                    <div class="welcome-icon">&#128172;</div>
+                    <h2>Welcome to MSW Chat</h2>
+                    <p>Select a conversation or start a new group or private chat.</p>
+                </div>
+
+                <div id="activeChat" class="active-chat" hidden>
+                    <header class="conversation-header">
+
+
+                        <img id="privateConversationAvatar"
+                            class="private-conversation-avatar"
+                            src="/assets/badges/admin-grey.svg"
+                            alt=""
+                            hidden>
+                        <div id="groupConversationAvatar"
+                            class="group-conversation-avatar"
+                            role="img"
+                            aria-label="Group conversation"
+                            hidden>👥</div>
+                        <div class="conversation-header-text">
+                            <div class="conversation-header-title-row">
+                            <h2 id="activeConversationTitle">Conversation</h2>
+                            <img id="privateConversationVerificationIcon"
+                                class="private-conversation-verification-icon"
+                                src="/assets/badges/admin-grey.svg"
+                                alt="Super Admin verification badge"
+                                hidden>
+
+                                <button
+                             id="openGroupSettingsButton"
+                             class="group-settings-button"
+                             type="button"
+                             aria-label="Open group settings"
+                             title="Group settings"
+                             hidden
+>
+                             <span aria-hidden="true">&#9881;</span>
+                        </button>
+                        </div>
+                        <div class="conversation-header-meta">
+    <span id="privateConversationBadge" class="admin-badge" hidden></span>
+                            <span id="privatePresenceIndicator" class="private-presence-indicator" hidden>
+                                <span class="presence-dot is-online" aria-hidden="true"></span>
+                                Online now
+                            </span>
+    <p id="activeConversationSubtitle"></p>
+</div>
+
+<p id="groupConversationDescription"
+   class="group-conversation-description"
+   hidden></p>
+
+<button id="backToConversationsButton"
+        class="mobile-back-button"
+        type="button"
+        aria-label="Back to conversations">
+    <span aria-hidden="true">&#8592;</span>
+    <span>Chats</span>
+</button>
+    </header>
+
+
+<section id="groupSettingsPage" class="group-settings-page" hidden>
+    <div class="group-settings-page-header">
+        <button
+            id="backToGroupChatButton"
+            class="button button-outline"
+            type="button"
+        >
+            &#8592; Back to conversation
+        </button>
+
+        <h2>Group Settings</h2>
+        <p>Manage your group information and preferences.</p>
+    </div>
+
+    <div class="group-settings-content">
+        <section class="group-settings-picture-section">
+            <div id="groupSettingsPicturePreview"
+                class="group-settings-picture-preview">
+                &#128101;
+            </div>
+
+            <h3 id="groupSettingsGroupName">Group name</h3>
+
+            <p id="groupSettingsMemberCount">0 active members</p>
+
+            <label for="groupPictureInput" class="button">
+                Change group picture
+            </label>
+
+            <input
+                id="groupPictureInput"
+                class="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <button
+                id="removeGroupPictureButton"
+                class="button button-outline"
+                type="button"
+            >
+                Remove picture
+            </button>
+        </section>
+
+        <section class="group-settings-details-section">
+            <h3>Group information</h3>
+
+            <form id="groupSettingsForm">
+                <label for="groupSettingsTitle">Group name</label>
+                <input
+                    id="groupSettingsTitle"
+                    name="title"
+                    type="text"
+                    maxlength="120"
+                    required
+                >
+
+                <label for="groupSettingsDescription">
+                    Group description
+                </label>
+
+                <textarea
+                    id="groupSettingsDescription"
+                    name="description"
+                    maxlength="500"
+                    rows="4"
+                ></textarea>
+
+                <button
+                    id="saveGroupSettingsButton"
+                    class="button"
+                    type="submit"
+                >
+                    Save changes
+                </button>
+            </form>
+        </section>
+
+        <section class="group-settings-members-section">
+            <h3>Group members</h3>
+            <div id="groupSettingsMembers"></div>
+        </section>
+
+        <section
+            id="deleteGroupSection"
+            class="group-settings-danger-section"
+            hidden
+        >
+            <h3>Danger zone</h3>
+            <p>
+                Permanently delete this group, including its messages
+                and attachments, for everyone.
+            </p>
+
+            <button
+                id="deleteGroupButton"
+                class="button button-danger"
+                type="button"
+            >
+                Delete group permanently
+            </button>
+        </section>
+    </div>
+</section>
+
+
+
+                    <div id="messageList" class="message-list" aria-live="polite">
+                    </div>
+                    <button id="newMessagesButton" class="new-messages-button"
+                        type="button" hidden aria-label="Jump to new messages">
+                        <span class="new-messages-arrow" aria-hidden="true">&#8595;</span>
+                        <span>New messages</span>
+                        <span id="newMessagesCount" class="new-messages-count">0</span>
+                    </button>
+
+                    <div id="selectedAttachments" class="selected-attachments" aria-live="polite"></div>
+                    <form id="messageForm" class="message-form">
+                        <input
+                            id="attachmentInput"
+                            class="visually-hidden"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mp3,.wav,.ogg,.pdf,.docx,.xlsx,.pptx,.txt,.csv"
+                            multiple
+                        >
+                        <button
+                            id="attachButton"
+                            class="button attach-button"
+                            type="button"
+                            aria-label="Attach files"
+                            title="Attach files"
+                            aria-haspopup="dialog"
+                            aria-controls="attachmentSourceDialog"
+                        >
+                            &#128206;
+                        </button>
+                        <label class="visually-hidden" for="messageInput">Write a message</label>
+                        <textarea
+                            id="messageInput"
+                            name="body"
+                            placeholder="Write a message..."
+                            rows="2"
+                            maxlength="5000"
+                        ></textarea>
+                        <button id="sendButton" class="button send-button" type="submit">
+                            Send
+                        </button>
+                    </form>
+                    <p class="composer-note">Up to 5 files per message. Maximum 25 MB per file and 50 MB total.</p>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="attachmentSourceDialog" class="chat-dialog attachment-source-dialog"
+        aria-labelledby="attachmentSourceTitle">
+        <div class="dialog-heading">
+            <h2 id="attachmentSourceTitle">Add to your message</h2>
+            <button class="dialog-close" type="button"
+                data-close-dialog="attachmentSourceDialog"
+                aria-label="Close">&times;</button>
+        </div>
+        <p class="dialog-note">Choose where you want to add media from.</p>
+        <div class="attachment-source-options">
+            <button id="attachmentGalleryButton" class="attachment-source-option"
+                type="button">
+                <span class="attachment-source-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <circle cx="8.5" cy="9" r="1.5"></circle>
+                        <path d="m21 15-5-5L5 20"></path>
+                    </svg>
+                </span>
+                <span class="attachment-source-copy">
+                    <strong>Gallery or files</strong>
+                    <span>Choose existing photos, videos, or documents</span>
+                </span>
+            </button>
+            <button id="attachmentCameraPhotoButton" class="attachment-source-option"
+                type="button">
+                <span class="attachment-source-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1Z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </span>
+                <span class="attachment-source-copy">
+                    <strong>Take a photo</strong>
+                    <span>Open your device camera</span>
+                </span>
+            </button>
+            <button id="attachmentCameraVideoButton" class="attachment-source-option"
+                type="button">
+                <span class="attachment-source-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                        <path d="m16 10 5-3v10l-5-3"></path>
+                    </svg>
+                </span>
+                <span class="attachment-source-copy">
+                    <strong>Record a video</strong>
+                    <span>Capture a video with your device camera</span>
+                </span>
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="cameraCaptureDialog" class="chat-dialog camera-capture-dialog"
+        aria-labelledby="cameraCaptureTitle">
+        <div class="dialog-heading">
+            <h2 id="cameraCaptureTitle">Capture media</h2>
+            <button class="dialog-close" type="button"
+                data-close-dialog="cameraCaptureDialog"
+                aria-label="Close camera">&times;</button>
+        </div>
+        <p id="cameraCaptureStatus" class="dialog-note" role="status"
+            aria-live="polite">Starting your camera...</p>
+        <div class="camera-preview-frame">
+            <video id="cameraPreview" autoplay playsinline muted></video>
+        </div>
+        <canvas id="cameraPhotoCanvas" hidden></canvas>
+        <div class="camera-capture-actions">
+            <button id="takeCameraPhotoButton" class="button" type="button" hidden>
+                Take photo
+            </button>
+            <button id="startVideoRecordingButton" class="button" type="button" hidden>
+                Start recording
+            </button>
+            <button id="stopVideoRecordingButton" class="button camera-stop-button"
+                type="button" hidden>
+                Stop and attach video
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="groupDialog" class="chat-dialog">
+        <form id="groupForm">
+            <div class="dialog-heading">
+                <h2>Create a group</h2>
+                <button class="dialog-close" type="button" data-close-dialog="groupDialog"
+                    aria-label="Close">&times;</button>
+            </div>
+            <label for="groupTitle">Group name</label>
+            <input id="groupTitle" name="title" type="text"
+                maxlength="120" placeholder="Enter a group name" required>
+                <label for="groupDescription">Group description (optional)</label>
+<textarea
+    id="groupDescription"
+    name="description"
+    maxlength="500"
+    rows="3"
+    placeholder="Describe this group..."
+></textarea>
+            <p class="dialog-note">All active administrators will automatically be included.</p>
+            <div class="dialog-actions">
+                <button class="button button-outline" type="button"
+                    data-close-dialog="groupDialog">Cancel</button>
+                <button id="createGroupSubmit" class="button" type="submit">Create group</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="privateDialog" class="chat-dialog">
+        <form id="privateForm">
+            <div class="dialog-heading">
+                <h2>Start a private chat</h2>
+                <button class="dialog-close" type="button" data-close-dialog="privateDialog"
+                    aria-label="Close">&times;</button>
+            </div>
+           <label for="administratorSelect">Choose an administrator</label>
+
+<select
+    id="administratorSelect"
+    name="userId"
+    class="admin-picker-native-select"
+    required
+    tabindex="-1"
+    aria-hidden="true"
+>
+    <option value="">Loading administrators...</option>
+</select>
+
+<div class="admin-picker" id="administratorPicker">
+    <button
+        type="button"
+        class="admin-picker-trigger"
+        id="administratorPickerTrigger"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="administratorPickerOptions"
+    >
+        <span id="administratorPickerValue">Loading administrators...</span>
+        <span aria-hidden="true">▾</span>
+    </button>
+
+    <div
+        class="admin-picker-options"
+        id="administratorPickerOptions"
+        role="listbox"
+        aria-label="Choose an administrator"
+        hidden
+    ></div>
+</div>
+            <div class="dialog-actions">
+                <button class="button button-outline" type="button"
+                    data-close-dialog="privateDialog">Cancel</button>
+                <button id="openPrivateSubmit" class="button" type="submit">Open chat</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="shareMessageDialog" class="chat-dialog share-message-dialog">
+        <form id="shareMessageForm">
+            <div class="dialog-heading">
+                <h2>Share message</h2>
+                <button class="dialog-close" type="button" data-close-dialog="shareMessageDialog"
+                    aria-label="Close">&times;</button>
+            </div>
+            <p class="dialog-note">Send a copy of this message to another group. The original stays in its conversation.</p>
+            <div class="share-message-preview">
+                <strong id="shareMessageSource"></strong>
+                <p id="shareMessagePreview"></p>
+                <p id="shareMessageAttachmentPreview" class="share-message-attachment-preview"
+                    hidden></p>
+            </div>
+            <label for="shareConversationPickerTrigger">Destination group</label>
+            <select id="shareConversationSelect" class="admin-picker-native-select"
+                tabindex="-1" aria-hidden="true">
+                <option value="">Choose a group</option>
+            </select>
+            <div class="admin-picker share-conversation-picker"
+                id="shareConversationPicker">
+                <button type="button" class="admin-picker-trigger"
+                    id="shareConversationPickerTrigger"
+                    aria-haspopup="listbox" aria-expanded="false"
+                    aria-required="true"
+                    aria-controls="shareConversationPickerOptions">
+                    <span id="shareConversationPickerValue">Choose a group</span>
+                    <span aria-hidden="true">▾</span>
+                </button>
+                <div class="admin-picker-options"
+                    id="shareConversationPickerOptions"
+                    role="listbox" aria-label="Choose a destination group" hidden></div>
+            </div>
+            <p class="dialog-note">The message text and attached files will be copied to the selected group.</p>
+            <div class="dialog-actions">
+                <button class="button button-outline" type="button"
+                    data-close-dialog="shareMessageDialog">Cancel</button>
+                <button id="shareMessageSubmit" class="button" type="submit">Share message</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="../../../js/notifications.js" defer></script>
+    <script src="/admin/chat.js" defer></script>
+</body>
+</html>

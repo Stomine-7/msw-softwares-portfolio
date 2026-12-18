@@ -1,0 +1,51 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build and temporary files
+dist/
+.tmp/
+*.log
+
+# Private data
+private-uploads/
+database-backups/
+
+# Backup files
+*.backup*
+*.bak
+*before-*
+*before_*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+# Archived development backups
+/payment-logic-backup-*/
+/backend/msw-chat-*-backup-*/
+
+# Private development and database maintenance scripts
+/backend/check-chat-group-members.ts
+/backend/check-chat-groups.ts
+/backend/check-user-columns.sql
+/backend/create-msw-chat-test-admin.ts
+/backend/inspect-chat-foreign-keys.ts
+/backend/inspect-user-columns.ts
+/backend/repair-revoked-chat-membership.ts
+/backend/verify-chat-after-revocation.ts
+/backend/verify-chat-suspension.ts
+/backend/verify-msw-chat-activation.ts
+
+# Internal review documents and diagnostic utilities
+/service-management-review.txt
+/CHANGELOG-REVIEW.md
+/backend/src/test-daraja.ts

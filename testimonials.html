@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read feedback from Mark Stomine's clients and collaborators.">
+    <title>Testimonials | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="site.css">
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/site-theme.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="site-brand" aria-label="Mark Stomine homepage"><span class="site-brand-mark" data-site-logo-mark="MSW">MSW</span><span class="site-brand-text"><strong>MARK STOMINE</strong><small>SOFTWARE DEVELOPER</small></span></a>
+        <nav class="primary-navigation" aria-label="Main navigation">
+            <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a><a href="updates.html">Updates</a><a href="testimonials.html" aria-current="page">Testimonials</a><a href="contact.html">Contact</a>
+        </nav>
+        <div class="header-actions"><a href="login.html" class="header-login">Login</a><a href="register.html" class="header-register">Create Account</a><button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Enable dark mode" title="Switch to dark mode">&#127769;</button></div>
+    </header>
+    <main class="content-page">
+        <header class="page-intro"><p class="eyebrow">CLIENT FEEDBACK</p><h1>Testimonials</h1><p>Feedback from clients and collaborators.</p></header>
+        <section class="content-card" id="testimonials">
+            <div id="approved-testimonials" aria-live="polite"><p>Loading testimonials...</p></div>
+        </section>
+    </main>
+    <footer class="page-footer"><p>&copy; <span class="copyright-year"></span> Mark Stomine. All rights reserved.</p><p><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a></p></footer>
+    <script src="js/config.js"></script><script src="js/testimonials.js" defer></script>
+    <script>document.querySelector(".copyright-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

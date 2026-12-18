@@ -1,0 +1,1327 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your MSW Portfolio profile, testimonials, messages, contributions, and account security.">
+    <title>My Account | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="notifications.css">
+
+    <style>
+        .visitor-dashboard {
+            width: min(100% - 32px, 1050px);
+            margin: 50px auto;
+            padding: 30px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            margin: 0;
+        }
+
+        .dashboard-logout {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #dc3545;
+            color: white;
+            font-weight: 600;
+        }
+
+        .dashboard-logout:hover {
+            background: #b02a37;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg, #ffffff);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+
+        .account-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .account-name-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.verification-badge {
+    width: 23px;
+    height: 23px;
+    object-fit: contain;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.verification-badge[hidden] {
+    display: none;
+}
+        .account-detail {
+            padding: 15px;
+            background: rgba(128,128,128,0.08);
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .account-detail strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .testimonial-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .testimonial-form label {
+            font-weight: 600;
+        }
+
+        .testimonial-form input,
+        .testimonial-form textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .testimonial-form textarea {
+            min-height: 170px;
+            resize: vertical;
+        }
+
+        .testimonial-submit {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #007bff;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .testimonial-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .dashboard-message {
+            display: none;
+            padding: 13px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .dashboard-message.success {
+            display: block;
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .dashboard-message.error {
+            display: block;
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 13px;
+            opacity: 0.75;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .dashboard-footer a {
+            text-decoration: none;
+        }
+
+        .dashboard-brand.site-logo-active {
+            overflow: hidden;
+            padding: 0;
+            background: transparent;
+        }
+
+        .dashboard-brand .site-uploaded-logo {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        body.dark-mode .dashboard-card {
+            background: #222;
+            color: #f5f5f5;
+        }
+
+        body.dark-mode .testimonial-form input,
+        body.dark-mode .testimonial-form textarea {
+            background: #333;
+            color: white;
+            border-color: #555;
+        }
+
+        body.dark-mode .account-detail {
+            background: rgba(255,255,255,0.07);
+        }
+
+
+        /* ---------- Visitor dashboard extras ---------- */
+        .dx-header-actions { display: flex; gap: 10px; align-items: center; }
+        .dx-theme {
+            border: 1px solid #ccc; background: transparent; border-radius: 6px;
+            padding: 9px 12px; cursor: pointer; font-size: 16px; color: inherit;
+        }
+        .dx-banner {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 12px; padding: 14px 18px; margin-bottom: 20px; border-radius: 10px;
+            background: #fff3cd; color: #664d03; border: 1px solid #ffe69c;
+        }
+
+        .dx-banner[hidden] {
+    display: none !important;
+}
+        .dx-banner button {
+            border: 0; background: #664d03; color: #fff; border-radius: 6px;
+            padding: 9px 14px; cursor: pointer; font-weight: 600;
+        }
+        .dx-banner button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .dx-tabs {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px;
+            border-bottom: 1px solid rgba(128,128,128,0.35); padding-bottom: 8px;
+        }
+        .dx-tabs button {
+            border: 0; background: transparent; color: inherit; cursor: pointer;
+            padding: 9px 14px; border-radius: 8px; font: inherit; font-weight: 600; opacity: 0.75;
+        }
+        .dx-tabs button:hover { opacity: 1; background: rgba(128,128,128,0.12); }
+        .dx-tabs button.active { background: #007bff; color: #fff; opacity: 1; }
+        .dx-stats {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px; margin-bottom: 25px;
+        }
+        .dx-stat {
+            background: var(--card-bg, #fff); border-radius: 12px; padding: 18px 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07); text-align: left; border: 0;
+            font: inherit; color: inherit; display: flex; flex-direction: column; gap: 4px;
+        }
+        button.dx-stat { cursor: pointer; }
+        button.dx-stat:hover { transform: translateY(-2px); }
+        .dx-stat span { font-size: 13px; opacity: 0.7; }
+        .dx-stat strong { font-size: 26px; }
+        .dx-stat small { opacity: 0.7; }
+        .dx-link { border: 0; background: none; color: #007bff; cursor: pointer; font: inherit; padding: 0; }
+        .dx-secondary {
+            border: 1px solid #aaa; background: transparent; color: inherit; border-radius: 7px;
+            padding: 11px 18px; cursor: pointer; font: inherit; font-weight: 600;
+        }
+        .dx-danger {
+            border: 0; background: #dc3545; color: #fff; border-radius: 7px;
+            padding: 11px 18px; cursor: pointer; font: inherit; font-weight: 600;
+        }
+        .dx-danger:disabled, .dx-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .dx-danger-zone { border: 1px solid #dc3545; }
+        .dx-inline-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-start; }
+        .dx-list { display: grid; gap: 14px; margin: 16px 0; }
+        .dx-item {
+            border: 1px solid rgba(128,128,128,0.35); border-radius: 10px; padding: 16px;
+            overflow-wrap: anywhere;
+        }
+        .dx-item-head {
+            display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            align-items: center; margin-bottom: 8px;
+        }
+        .dx-item p { margin: 6px 0; white-space: pre-wrap; }
+        .dx-item small { opacity: 0.7; }
+        .dx-item-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .dx-item-actions button { padding: 8px 14px; }
+        .dx-pill {
+            display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+            font-weight: 700; text-transform: capitalize; background: #e2e3e5; color: #41464b;
+        }
+        .dx-pill.approved, .dx-pill.success, .dx-pill.replied { background: #d1e7dd; color: #0f5132; }
+        .dx-pill.pending, .dx-pill.unread { background: #fff3cd; color: #664d03; }
+        .dx-pill.rejected, .dx-pill.failed { background: #f8d7da; color: #842029; }
+        .dx-reply {
+            border-left: 3px solid #007bff; background: rgba(0,123,255,0.07);
+            padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px;
+        }
+        .dx-table-wrap { overflow-x: auto; }
+        .dx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .dx-table th, .dx-table td {
+            text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(128,128,128,0.3);
+        }
+        .dx-locked { padding: 18px; border-radius: 10px; background: rgba(128,128,128,0.1); }
+        .dx-dialog {
+            border: 1px solid #ccc; border-radius: 14px; padding: 24px; width: min(460px, 92vw);
+            background: #fff; color: #222;
+        }
+        .dx-dialog::backdrop { background: rgba(0,0,0,0.55); }
+        .dx-dialog input {
+            width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ccc;
+            border-radius: 7px; font: inherit; margin: 6px 0 14px;
+        }
+        body.dark-mode .dx-stat { background: #222; color: #f5f5f5; }
+        body.dark-mode .dx-dialog { background: #222; color: #f5f5f5; border-color: #555; }
+        body.dark-mode .dx-dialog input { background: #333; color: #fff; border-color: #555; }
+        body.dark-mode .dx-theme { border-color: #666; }
+
+        @media (max-width: 600px) {
+            .visitor-dashboard {
+                margin: 25px auto;
+                padding: 10px;
+            }
+
+            .dashboard-card {
+                padding: 20px;
+            }
+
+            .dashboard-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <style>
+        .account-page {
+            --account-ink: #17243b;
+            --account-muted: #63748b;
+            --account-accent: #2867a7;
+            --account-accent-dark: #1b4e83;
+            --account-surface: rgba(255, 255, 255, 0.88);
+            --account-surface-solid: #fff;
+            --account-line: rgba(34, 62, 94, 0.13);
+            --account-shadow: 0 18px 48px rgba(27, 49, 77, 0.08);
+            --account-background: #f3f6fb;
+        }
+
+        body.account-page {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 22px;
+            background:
+                radial-gradient(ellipse at 86% 0, rgba(197, 221, 246, 0.55), transparent 34rem),
+                var(--account-background);
+            color: var(--account-ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        body.account-page.dark-mode {
+            --account-ink: #e8eef7;
+            --account-muted: #a7b6c8;
+            --account-accent: #8fc2ff;
+            --account-accent-dark: #c1dcff;
+            --account-surface: rgba(23, 35, 51, 0.92);
+            --account-surface-solid: #172333;
+            --account-line: rgba(208, 222, 240, 0.15);
+            --account-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+            --account-background: #0e1723;
+            color-scheme: dark;
+            background:
+                radial-gradient(ellipse at 86% 0, rgba(38, 77, 119, 0.32), transparent 34rem),
+                var(--account-background);
+        }
+
+        body.account-page [hidden] {
+            display: none !important;
+        }
+
+        .visitor-dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            width: min(100%, 1160px);
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .dashboard-header,
+        .dx-banner,
+        .dx-tabs,
+        .dx-stats,
+        .dashboard-footer {
+            grid-column: 1 / -1;
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 22px 26px;
+            border: 1px solid var(--account-line);
+            border-radius: 20px;
+            background: var(--account-surface);
+            box-shadow: var(--account-shadow);
+            backdrop-filter: blur(16px);
+        }
+
+        .dashboard-identity {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .dashboard-brand {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            flex: 0 0 52px;
+            place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #347fbd, #183f70);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+        }
+
+        .dashboard-eyebrow {
+            margin: 0 0 3px !important;
+            color: var(--account-accent) !important;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        body.account-page h1,
+        body.account-page h2,
+        body.account-page h3,
+        body.account-page p {
+            overflow-wrap: anywhere;
+        }
+
+        body.account-page .dashboard-header h1 {
+            margin: 0;
+            color: var(--account-ink);
+            font-size: clamp(1.7rem, 3vw, 2.2rem);
+            letter-spacing: -0.04em;
+            line-height: 1.2;
+        }
+
+        body.account-page .dashboard-header p:not(.dashboard-eyebrow) {
+            margin: 5px 0 0;
+            color: var(--account-muted);
+        }
+
+        .dx-header-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dx-theme,
+        .dashboard-logout,
+        .dx-secondary,
+        .dx-danger,
+        .testimonial-submit {
+            min-height: 42px;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .dx-theme {
+            width: 44px;
+            border: 1px solid var(--account-line);
+            background: transparent;
+            color: var(--account-ink);
+            font-size: 1.1rem;
+        }
+
+        .dashboard-logout {
+            padding: 0 17px;
+            border: 1px solid var(--account-line);
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+        }
+
+        .dashboard-logout:hover,
+        .dx-secondary:hover,
+        .dx-theme:hover {
+            border-color: rgba(40, 103, 167, 0.45);
+            background: rgba(40, 103, 167, 0.08);
+        }
+
+        .dashboard-logout:disabled,
+        .dx-danger:disabled,
+        .dx-secondary:disabled,
+        .testimonial-submit:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .dx-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 16px 20px;
+            border: 1px solid #e8cf89;
+            border-radius: 14px;
+            background: rgba(255, 248, 224, 0.92);
+            color: #5d4918;
+        }
+
+        .dx-banner button {
+            min-height: 40px;
+            flex: 0 0 auto;
+            padding: 0 15px;
+            border: 0;
+            border-radius: 9px;
+            background: #725916;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        body.account-page.dark-mode .dx-banner {
+            border-color: rgba(235, 198, 104, 0.4);
+            background: rgba(104, 81, 28, 0.28);
+            color: #f5e5b3;
+        }
+
+        .dx-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 7px;
+            border: 1px solid var(--account-line);
+            border-radius: 14px;
+            background: var(--account-surface);
+            box-shadow: 0 8px 26px rgba(27, 49, 77, 0.05);
+            scrollbar-width: thin;
+        }
+
+        .dx-tabs button {
+            min-height: 42px;
+            flex: 1 0 auto;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--account-muted);
+            font: inherit;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .dx-tabs button:hover {
+            background: rgba(40, 103, 167, 0.08);
+            color: var(--account-ink);
+        }
+
+        .dx-tabs button.active {
+            background: var(--account-accent);
+            color: #fff;
+        }
+
+        body.account-page.dark-mode .dx-tabs button.active {
+            color: #10243a;
+        }
+
+        .dx-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .dx-stat {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 5px;
+            padding: 18px 19px;
+            border: 1px solid var(--account-line);
+            border-radius: 16px;
+            background: var(--account-surface);
+            box-shadow: 0 10px 28px rgba(27, 49, 77, 0.055);
+            color: var(--account-ink);
+            font: inherit;
+            text-align: left;
+        }
+
+        button.dx-stat {
+            cursor: pointer;
+        }
+
+        button.dx-stat:hover {
+            transform: translateY(-2px);
+            border-color: rgba(40, 103, 167, 0.35);
+        }
+
+        .dx-stat span,
+        .dx-stat small {
+            color: var(--account-muted);
+            font-size: 0.82rem;
+        }
+
+        .dx-stat strong {
+            color: var(--account-ink);
+            font-size: clamp(1.25rem, 2vw, 1.7rem);
+            line-height: 1.25;
+        }
+
+        .dashboard-card {
+            min-width: 0;
+            margin: 0;
+            padding: 25px;
+            border: 1px solid var(--account-line);
+            border-radius: 18px;
+            background: var(--account-surface);
+            box-shadow: var(--account-shadow);
+            color: var(--account-ink);
+        }
+
+        .dashboard-card[data-panel="overview"],
+        .dashboard-card[data-panel="messages"],
+        .dashboard-card[data-panel="contributions"],
+        .dashboard-card.dx-danger-zone {
+            grid-column: 1 / -1;
+        }
+
+        .dashboard-card[data-panel="testimonials"],
+        .dashboard-card[data-panel="security"] {
+            grid-column: span 1;
+        }
+
+        body.account-page .dashboard-card h2 {
+            margin: 0 0 8px;
+            color: var(--account-ink);
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .dashboard-card > p {
+            color: var(--account-muted);
+        }
+
+        .account-details {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 22px 0 16px;
+        }
+
+        .account-detail {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid var(--account-line);
+            border-radius: 12px;
+            background: rgba(128, 151, 178, 0.07);
+            overflow-wrap: anywhere;
+        }
+
+        .account-detail strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--account-muted);
+            font-size: 0.76rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .account-detail span {
+            color: var(--account-ink);
+            font-weight: 650;
+        }
+
+        .account-name-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .verification-badge {
+            width: 21px;
+            height: 21px;
+            flex: 0 0 21px;
+            object-fit: contain;
+        }
+
+        .verification-badge[hidden] {
+            display: none !important;
+        }
+
+        .dx-link {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--account-accent);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .dx-link:hover,
+        .dashboard-footer a:hover,
+        .dashboard-card a:hover {
+            color: var(--account-accent-dark);
+            text-decoration: underline;
+        }
+
+        .testimonial-form {
+            display: grid;
+            gap: 17px;
+            margin-top: 20px;
+        }
+
+        .testimonial-form > div {
+            display: grid;
+            gap: 7px;
+        }
+
+        .testimonial-form label,
+        .dx-dialog label {
+            color: var(--account-ink);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .testimonial-form input,
+        .testimonial-form textarea,
+        .dx-dialog input {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1px solid var(--account-line);
+            border-radius: 10px;
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+            font: inherit;
+        }
+
+        .testimonial-form textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .testimonial-form input:focus,
+        .testimonial-form textarea:focus,
+        .dx-dialog input:focus {
+            border-color: var(--account-accent);
+            outline: 3px solid rgba(40, 103, 167, 0.17);
+            outline-offset: 1px;
+        }
+
+        .testimonial-submit {
+            justify-self: start;
+            padding: 0 18px;
+            border: 1px solid var(--account-accent);
+            background: var(--account-accent);
+            color: #fff;
+        }
+
+        .testimonial-submit:hover {
+            transform: translateY(-1px);
+            background: var(--account-accent-dark);
+        }
+
+        body.account-page.dark-mode .testimonial-submit {
+            color: #10243a;
+        }
+
+        .character-count {
+            color: var(--account-muted);
+            font-size: 0.8rem;
+            text-align: right;
+        }
+
+        .dashboard-message {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+        }
+
+        .dashboard-message.success,
+        .dashboard-message.error {
+            display: block;
+        }
+
+        .dashboard-message.success {
+            border-color: rgba(29, 130, 84, 0.25);
+            background: rgba(44, 153, 102, 0.1);
+            color: #17613f;
+        }
+
+        .dashboard-message.error {
+            border-color: rgba(184, 55, 67, 0.25);
+            background: rgba(220, 53, 69, 0.1);
+            color: #9c2635;
+        }
+
+        body.account-page.dark-mode .dashboard-message.success { color: #a8edc7; }
+        body.account-page.dark-mode .dashboard-message.error { color: #ffb5bd; }
+
+        .dx-inline-actions,
+        .dx-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .dx-secondary,
+        .dx-danger {
+            padding: 0 15px;
+            border: 1px solid var(--account-line);
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+        }
+
+        .dx-danger {
+            border-color: #bf3545;
+            background: #bf3545;
+            color: #fff;
+        }
+
+        .dx-danger:hover {
+            background: #a92736;
+            transform: translateY(-1px);
+        }
+
+        .dx-list {
+            display: grid;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .dx-item {
+            min-width: 0;
+            padding: 17px;
+            border: 1px solid var(--account-line);
+            border-radius: 13px;
+            background: rgba(128, 151, 178, 0.045);
+            overflow-wrap: anywhere;
+        }
+
+        .dx-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .dx-item p { margin: 8px 0; white-space: pre-wrap; }
+        .dx-item small { color: var(--account-muted); }
+
+        .dx-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(100, 116, 139, 0.14);
+            color: var(--account-muted);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .dx-pill.approved,
+        .dx-pill.success,
+        .dx-pill.replied {
+            background: rgba(44, 153, 102, 0.13);
+            color: #17613f;
+        }
+
+        .dx-pill.pending,
+        .dx-pill.unread {
+            background: rgba(225, 174, 47, 0.16);
+            color: #75560b;
+        }
+
+        .dx-pill.rejected,
+        .dx-pill.failed {
+            background: rgba(220, 53, 69, 0.12);
+            color: #9c2635;
+        }
+
+        .dx-reply {
+            margin-top: 12px;
+            padding: 12px 15px;
+            border-left: 3px solid var(--account-accent);
+            border-radius: 0 10px 10px 0;
+            background: rgba(40, 103, 167, 0.08);
+        }
+
+        .dx-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .dx-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--account-ink);
+            font-size: 0.9rem;
+        }
+
+        .dx-table th,
+        .dx-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--account-line);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .dx-table th {
+            color: var(--account-muted);
+            font-size: 0.75rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .dx-locked {
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid var(--account-line);
+            border-radius: 12px;
+            background: rgba(128, 151, 178, 0.07);
+        }
+
+        .dx-locked p { margin-top: 0; color: var(--account-muted); }
+
+        .dx-danger-zone {
+            border-color: rgba(191, 53, 69, 0.4);
+            background: rgba(255, 248, 248, 0.84);
+        }
+
+        body.account-page.dark-mode .dx-danger-zone {
+            background: rgba(89, 31, 39, 0.2);
+        }
+
+        .dx-dialog {
+            width: min(100% - 32px, 470px);
+            padding: 25px;
+            border: 1px solid var(--account-line);
+            border-radius: 18px;
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+            box-shadow: var(--account-shadow);
+        }
+
+        .dx-dialog::backdrop { background: rgba(9, 20, 34, 0.58); backdrop-filter: blur(3px); }
+        .dx-dialog h2 { margin-top: 0; color: var(--account-ink); }
+        .dx-dialog p { color: var(--account-muted); }
+
+        .dashboard-footer {
+            padding: 8px 0 2px;
+            margin-top: 0;
+            border-radius: 0;
+            background: transparent;
+            color: var(--account-muted);
+            text-align: center;
+        }
+
+        .dashboard-footer a,
+        .dashboard-card a {
+            color: var(--account-accent);
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        body.account-page.dark-mode .dashboard-card,
+        body.account-page.dark-mode .dx-stat {
+            border-color: var(--account-line);
+            background: var(--account-surface);
+            color: var(--account-ink);
+        }
+
+        body.account-page.dark-mode .dashboard-header,
+        body.account-page.dark-mode .dx-tabs {
+            border-color: var(--account-line);
+            background: var(--account-surface);
+            color: var(--account-muted);
+        }
+
+        body.account-page.dark-mode .dashboard-footer {
+            background: transparent;
+            color: var(--account-muted);
+        }
+
+        body.account-page.dark-mode .dashboard-logout,
+        body.account-page.dark-mode .dx-theme,
+        body.account-page.dark-mode .dx-secondary {
+            border-color: var(--account-line);
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+        }
+
+        body.account-page.dark-mode .dx-dialog {
+            border-color: var(--account-line);
+            background: var(--account-surface-solid);
+            color: var(--account-ink);
+        }
+
+        body.account-page.dark-mode .account-detail,
+        body.account-page.dark-mode .dx-item,
+        body.account-page.dark-mode .dx-locked {
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        body.account-page.dark-mode .testimonial-form input,
+        body.account-page.dark-mode .testimonial-form textarea,
+        body.account-page.dark-mode .dx-dialog input {
+            border-color: var(--account-line);
+            background: #111b29;
+            color: var(--account-ink);
+        }
+
+        body.account-page.dark-mode .dx-pill.approved,
+        body.account-page.dark-mode .dx-pill.success,
+        body.account-page.dark-mode .dx-pill.replied { color: #a8edc7; }
+
+        body.account-page.dark-mode .dx-pill.pending,
+        body.account-page.dark-mode .dx-pill.unread { color: #f2d785; }
+
+        body.account-page.dark-mode .dx-pill.rejected,
+        body.account-page.dark-mode .dx-pill.failed { color: #ffb5bd; }
+
+        @media (max-width: 900px) {
+            .dx-stats,
+            .account-details {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            body.account-page { padding: 20px 14px; }
+            .visitor-dashboard { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .dashboard-header,
+            .dx-banner,
+            .dx-tabs,
+            .dx-stats,
+            .dashboard-footer,
+            .dashboard-card[data-panel="overview"],
+            .dashboard-card[data-panel="messages"],
+            .dashboard-card[data-panel="contributions"],
+            .dashboard-card[data-panel="testimonials"],
+            .dashboard-card[data-panel="security"],
+            .dashboard-card.dx-danger-zone {
+                grid-column: 1;
+            }
+            .dashboard-header { align-items: flex-start; padding: 18px; }
+            .dashboard-identity { align-items: flex-start; gap: 12px; }
+            .dashboard-brand { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px; }
+            .dx-header-actions { gap: 7px; }
+            .dashboard-logout { padding: 0 12px; }
+            .dashboard-card { padding: 20px; }
+        }
+
+        @media (max-width: 480px) {
+            body.account-page { padding: 14px 10px; }
+            .dashboard-header { flex-direction: column; gap: 14px; }
+            .dx-header-actions { align-self: flex-end; }
+            .dx-banner { align-items: stretch; flex-direction: column; padding: 15px; }
+            .dx-stats,
+            .account-details { grid-template-columns: minmax(0, 1fr); }
+            .dx-tabs button { padding: 0 12px; }
+            .dashboard-card { padding: 17px; }
+            .testimonial-submit { width: 100%; }
+            .dx-inline-actions > button { flex: 1 1 auto; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .account-page *,
+            .account-page *::before,
+            .account-page *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <script src="js/config.js"></script>
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/account-extra.js" defer></script>
+</head>
+
+<body class="account-page">
+
+<main class="visitor-dashboard">
+
+    <header class="dashboard-header">
+        <div class="dashboard-identity">
+            <a class="dashboard-brand" href="index.html" aria-label="Mark Stomine homepage"
+                data-site-logo-mark="MSW">MSW</a>
+            <div>
+                <p class="dashboard-eyebrow">VISITOR PORTAL</p>
+                <h1>My Account</h1>
+                <p>Manage your profile, activity and account security.</p>
+            </div>
+        </div>
+
+        <div class="dx-header-actions">
+            <button type="button" class="dx-theme" id="themeToggle" aria-label="Toggle dark mode">&#x1F319;</button>
+
+            <button type="button" class="dashboard-logout" id="logoutButton">
+                Log Out
+            </button>
+        </div>
+    </header>
+
+    <!-- EMAIL VERIFICATION BANNER -->
+    <div id="verifyBanner" class="dx-banner" role="status" hidden>
+        <span>
+            <strong>Verify your email address.</strong>
+            Verified accounts can see their message replies, contribution receipts and get a verification blue badge.
+        </span>
+        <button type="button" id="sendVerificationButton">Send verification email</button>
+    </div>
+
+    <!-- DASHBOARD TABS -->
+    <nav class="dx-tabs" id="dxTabs" aria-label="Dashboard sections">
+        <button type="button" data-tab="overview" class="active">Overview</button>
+        <button type="button" data-tab="testimonials">Testimonials</button>
+        <button type="button" data-tab="messages">My Messages</button>
+        <button type="button" data-tab="contributions">Contributions</button>
+        <button type="button" data-tab="security">Security</button>
+    </nav>
+
+    <div id="dxStats" class="dx-stats" data-panel="overview"></div>
+
+    <section class="dashboard-card" data-panel="overview">
+        <p class="dashboard-eyebrow">ACCOUNT OVERVIEW</p>
+        <h2 id="welcomeMessage">Welcome!</h2>
+        <p>Review your profile details and manage your experience in one place.</p>
+
+        <div class="account-details">
+            <div class="account-detail">
+                <strong>Full Name</strong>
+                <span class="account-name-row">
+                    <span id="accountName">Loading...</span>
+                    <img
+                        id="accountVerificationBadge"
+                        class="verification-badge"
+                        src=""
+                        alt=""
+                        title=""
+                        hidden
+                    >
+                </span>
+            </div>
+
+            <div class="account-detail">
+                <strong>Email Address</strong>
+                <span id="accountEmail">Loading...</span>
+            </div>
+
+            <div class="account-detail">
+                <strong>Member Since</strong>
+                <span id="accountDate">Loading...</span>
+            </div>
+
+            <div class="account-detail">
+                <strong>Email Status</strong>
+                <span id="accountVerified">Checking...</span>
+            </div>
+        </div>
+
+        <p>
+            <button type="button" class="dx-link" id="editProfileButton">&#x270E; Edit my name</button>
+        </p>
+
+        <form id="profileForm" class="testimonial-form" hidden>
+            <div>
+                <label for="profileName">Full name</label>
+                <input type="text" id="profileName" minlength="2" maxlength="100" required>
+            </div>
+
+            <div class="dx-inline-actions">
+                <button type="submit" class="testimonial-submit" id="profileSave">Save</button>
+                <button type="button" class="dx-secondary" id="profileCancel">Cancel</button>
+            </div>
+        </form>
+
+        <div id="profileMessage" class="dashboard-message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="dashboard-card" data-panel="testimonials">
+        <p class="dashboard-eyebrow">COMMUNITY</p>
+        <h2>Share your experience</h2>
+
+        <p>
+            Have you worked with me, used my services, or collaborated
+            with me? Share your experience below.
+        </p>
+
+        <p>
+            Your testimonial will be reviewed by the administrator
+            before it appears publicly on the website.
+        </p>
+
+        <form id="testimonialForm" class="testimonial-form">
+
+            <div>
+                <label for="clientPosition">
+                    Your Position or Organisation (Optional)
+                </label>
+
+                <input
+                    type="text"
+                    id="clientPosition"
+                    maxlength="120"
+                    placeholder="e.g. Student, Client, Business Owner"
+                >
+            </div>
+
+            <div>
+                <label for="testimonial">
+                    Your Testimonial
+                </label>
+
+                <textarea
+                    id="testimonial"
+                    minlength="20"
+                    maxlength="2000"
+                    required
+                    placeholder="Write about your experience..."
+                ></textarea>
+
+                <div class="character-count" id="characterCount">
+                    0 / 2000 characters
+                </div>
+            </div>
+
+            <button type="submit" class="testimonial-submit" id="submitButton">
+                Submit Testimonial
+            </button>
+
+        </form>
+
+        <div
+            id="testimonialMessage"
+            class="dashboard-message"
+            role="status"
+            aria-live="polite"
+        ></div>
+    </section>
+
+    <section class="dashboard-card" data-panel="testimonials">
+        <p class="dashboard-eyebrow">YOUR SUBMISSIONS</p>
+        <h2>My testimonials</h2>
+        <p>Edited testimonials are reviewed again before they appear publicly.</p>
+        <div id="myTestimonials" class="dx-list" aria-live="polite">Loading...</div>
+        <div id="myTestimonialsMessage" class="dashboard-message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="dashboard-card" data-panel="messages">
+        <p class="dashboard-eyebrow">INBOX</p>
+        <h2>My messages</h2>
+        <p>Messages you sent through the contact form and the replies you received.</p>
+        <div id="myMessages" class="dx-list" aria-live="polite">Loading...</div>
+        <p><a href="index.html#contact-form">&#x2709; Send a new message</a></p>
+    </section>
+
+    <section class="dashboard-card" data-panel="contributions">
+        <p class="dashboard-eyebrow">SUPPORT HISTORY</p>
+        <h2>My contributions</h2>
+        <p>Your support payments made with this email address. Thank you!</p>
+        <div id="myContributions" class="dx-list" aria-live="polite">Loading...</div>
+        <p><a href="index.html#buy-coffee">&#x2615; Make a contribution</a></p>
+    </section>
+
+    <section class="dashboard-card" data-panel="security">
+        <p class="dashboard-eyebrow">ACCOUNT ACCESS</p>
+        <h2>Change password</h2>
+
+        <form id="passwordForm" class="testimonial-form">
+            <div>
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword"
+                       autocomplete="current-password" required>
+            </div>
+
+            <div>
+                <label for="newPassword">New Password (at least 12 characters)</label>
+                <input type="password" id="newPassword"
+                       autocomplete="new-password" minlength="12" required>
+            </div>
+
+            <button type="submit" class="testimonial-submit" id="passwordButton">
+                Update Password
+            </button>
+        </form>
+
+        <div id="passwordMessage" class="dashboard-message"
+             role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="dashboard-card" data-panel="security">
+        <p class="dashboard-eyebrow">ACTIVE SESSIONS</p>
+        <h2>Devices &amp; sessions</h2>
+        <p>Signed in somewhere you no longer use? Sign out of every other device.</p>
+        <button type="button" class="dx-secondary" id="logoutOthersButton">Sign out other devices</button>
+        <div id="sessionsMessage" class="dashboard-message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="dashboard-card dx-danger-zone" data-panel="security">
+        <p class="dashboard-eyebrow">IRREVERSIBLE ACTION</p>
+        <h2>Delete account</h2>
+        <p>
+            This permanently deletes your account and your testimonials.
+            Contribution records are kept for accounting purposes.
+        </p>
+        <button type="button" class="dx-danger" id="deleteAccountButton">Delete my account&#x2026;</button>
+    </section>
+
+    <dialog id="deleteDialog" class="dx-dialog">
+        <form id="deleteForm" method="dialog">
+            <h2>Delete your account?</h2>
+            <p>This cannot be undone. Enter your password to confirm.</p>
+            <label for="deletePassword">Password</label>
+            <input type="password" id="deletePassword" autocomplete="current-password" required>
+            <p id="deleteError" class="dashboard-message error" role="alert" hidden></p>
+            <div class="dx-inline-actions">
+                <button type="button" class="dx-secondary" id="deleteCancel">Cancel</button>
+                <button type="submit" class="dx-danger" id="deleteConfirm">Delete permanently</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="dashboard-footer">
+        <a href="index.html">&#x2190; Return to Main Website</a>
+    </footer>
+
+</main>

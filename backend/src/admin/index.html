@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Administrator Sign In | MSW Portfolio</title>
+
+    <style>html:not(.is-super-admin) [data-super-admin] { display: none !important; }</style>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="../../../notifications.css">
+    <script src="../../../js/notifications.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/site-settings.js" defer></script>
+    <script src="admin.js" defer></script>
+    <script src="admin-extra.js" defer></script>
+    <script src="admin-site-settings.js" defer></script>
+    <script src="admin-updates.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ADMIN LOGIN -->
+    <main id="loginSection" class="login-section">
+
+        <div class="login-card">
+
+            <div class="login-logo" data-site-logo-mark="MSW">MSW</div>
+
+            <h1>Administrator Login</h1>
+
+            <p class="login-intro">Secure access for authorised portfolio administrators.</p>
+
+            <form id="loginForm">
+
+                <label for="email">Administrator email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="name@example.com"
+                    autocomplete="username"
+                    inputmode="email"
+                    required
+                >
+
+                <label for="password">Password</label>
+
+                <div class="admin-login-password">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="button" class="admin-password-toggle"
+                        data-target="password" aria-label="Show password">Show</button>
+                </div>
+
+                <button type="submit" id="loginButton">
+                    Sign In
+                </button>
+
+                <p id="loginResponse" role="status" aria-live="polite"></p>
+                <a class="login-forgot-link" href="/admin/forgot-password.html">
+                    Forgot your password?
+                </a>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script>
+        document.querySelectorAll(".admin-password-toggle").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById(button.dataset.target);
+                const visible = input.type === "password";
+                input.type = visible ? "text" : "password";
+                button.textContent = visible ? "Hide" : "Show";
+                button.setAttribute(
+                    "aria-label",
+                    visible ? "Hide password" : "Show password"
+                );
+            });
+        });
+    </script>
+
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dashboardSection" class="dashboard-section" hidden>
+
+        <!-- SIDEBAR -->
+        <aside id="adminSidebar" class="sidebar">
+
+            <div class="sidebar-logo">
+                <span data-site-logo-mark="MSW">MSW</span>
+                <small>ADMIN PANEL</small>
+            </div>
+
+            <nav class="sidebar-navigation">
+
+                <a href="#" class="nav-link active" data-view="overview">
+                    <span>&#x25A6;</span> Overview
+                </a>
+
+                <a href="#" class="nav-link" data-view="analytics">
+                    <span>&#x1F4C8;</span> Analytics
+                </a>
+
+                <a href="#" class="nav-link" data-view="messages">
+                    <span>&#x2709;</span> Contact Messages
+                    <span id="unreadBadge" class="unread-badge">0</span>
+                </a>
+
+                 <a href="#" class="nav-link" data-view="users">
+    <span>&#x1F465;</span> Registered Users
+</a>
+
+<a href="#" class="nav-link" data-view="testimonials">
+    <span>&#x2B50;</span> Testimonials
+</a>
+
+<a href="#" class="nav-link" data-view="contributions">
+    <span>&#x1F4B3;</span> Contributions
+</a>
+
+<a href="#" class="nav-link" data-view="services">
+    <span>&#x1F6E0;</span> Services
+</a>
+<a href="#" class="nav-link" data-view="updates" data-permission="manage_updates">
+    <span>&#x1F4E2;</span> Updates
+</a>
+<a href="#" class="nav-link" data-view="administrators" data-super-admin>
+    <span>&#x1F6E1;</span> Administrator Management
+</a>
+<a href="#" class="nav-link" data-view="settings" data-super-admin>
+    <span>&#x2699;</span> Settings
+</a>
+<a href="/admin/chat.html"
+   class="nav-link"
+   data-chat-link="true">
+    <span>&#x1F4AC;</span> MSW Chat
+</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="admin-profile-avatar">
+    <div id="adminProfileAvatarFallback" class="profile-avatar">A</div>
+    <img
+        id="adminProfileAvatar"
+        class="profile-avatar-image"
+        alt="Administrator profile picture"
+        hidden
+    >
+</div>
+
+                    <div>
+    <div class="admin-profile-name-row">
+        <strong id="adminName">Administrator</strong>
+        <img
+            id="adminVerificationBadge"
+            src="../../../assets/badges/admin-grey.svg"
+            alt="Administrator"
+            title="Administrator"
+            class="admin-profile-verification-badge"
+        >
+    </div>
+    <small id="adminEmail"></small>
+</div>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-button">&#x21AA; Sign Out</button>
+
+            </div>
+
+        </aside>
+
+
+        <button
+    type="button"
+    id="sidebarBackdrop"
+    class="sidebar-backdrop"
+    aria-label="Close navigation menu"
+    hidden
+></button>
+<!-- MAIN CONTENT -->
+        <main class="main-content">
+
+           <header class="topbar">
+    <button
+        type="button"
+        id="mobileMenuToggle"
+        class="mobile-menu-toggle"
+        aria-label="Open navigation menu"
+        aria-controls="adminSidebar"
+        aria-expanded="false"
+    >&#9776;</button>
+
+    <div>
+        <h1 id="pageTitle">Dashboard Overview</h1>
+        <p>Manage your MSW Portfolio messages.</p>
+    </div>
+
+    <div class="topbar-actions">
+
+        <button type="button" id="themeToggle" aria-label="Switch to dark mode">&#x1F319; Dark Mode</button>
+
+        <button type="button" id="refreshButton">&#x21BB; Refresh</button>
+
+    </div>
+
+</header>
+
+
+            <!-- ANALYTICS -->
+            <section id="analyticsView" class="content-view" hidden>
+
+                <div class="an-toolbar">
+                    <div class="an-range" role="group" aria-label="Date range">
+                        <button type="button" data-days="7">7D</button>
+                        <button type="button" data-days="30" class="active">30D</button>
+                        <button type="button" data-days="90">90D</button>
+                        <button type="button" data-days="365">1Y</button>
+                    </div>
+
+                    <label class="an-auto">
+                        <input type="checkbox" id="anAutoRefresh">
+                        Auto-refresh
+                    </label>
+
+                    <span id="anUpdated" class="an-updated" aria-live="polite"></span>
+
+                    <div class="an-actions">
+                        <select id="anExportType" aria-label="Data to export">
+                            <option value="contributions">Contributions</option>
+                            <option value="messages">Contact messages</option>
+                            <option value="users">Registered users</option>
+                            <option value="testimonials">Testimonials</option>
+                        </select>
+                        <button type="button" id="anExportBtn">&#x2B07; Export CSV</button>
+                        <button type="button" id="anReconcileBtn">&#x27F3; Reconcile payments</button>
+                    </div>
+                </div>
+
+                <div id="anError" class="an-error" role="alert" hidden></div>
+
+                <div id="anKpis" class="an-kpis"></div>
+
+                <div class="an-grid">
+
+                    <article class="an-card an-wide">
+                        <header>
+                            <h3>Contributions over time</h3>
+                            <div class="an-toggle" id="anRevenueToggle" role="group" aria-label="Metric">
+                                <button type="button" data-metric="revenue" class="active">Revenue (KES)</button>
+                                <button type="button" data-metric="count">Count</button>
+                            </div>
+                        </header>
+                        <div id="anRevenueChart" class="an-chart"></div>
+                    </article>
+
+                    <article class="an-card">
+                        <header><h3>Payments by status</h3></header>
+                        <div id="anStatusChart" class="an-donut-wrap"></div>
+                    </article>
+
+                    <article class="an-card">
+                        <header>
+                            <h3>Audience growth</h3>
+                            <div class="an-toggle" id="anGrowthToggle" role="group" aria-label="Metric">
+                                <button type="button" data-metric="users" class="active">New users</button>
+                                <button type="button" data-metric="messages">Messages</button>
+                            </div>
+                        </header>
+                        <div id="anGrowthChart" class="an-chart an-chart-small"></div>
+                    </article>
+
+                    <article class="an-card">
+                        <header><h3>Top contributors</h3></header>
+                        <div id="anTop"></div>
+                    </article>
+
+                    <article class="an-card">
+                        <header><h3>Pipelines</h3></header>
+                        <div id="anPipeline"></div>
+                    </article>
+
+                    <article class="an-card an-wide">
+                        <header><h3>Recent activity</h3></header>
+                        <ul id="anFeed" class="an-feed"></ul>
+                    </article>
+
+                </div>
+            </section>
+
+
+            <!-- SERVICES -->
+            <section id="servicesView" class="content-view" hidden>
+
+                <div class="an-toolbar">
+                    <p class="an-hint">
+                        Services appear on the public website. Inactive services are hidden.
+                    </p>
+                    <div class="an-actions">
+                        <button type="button" id="svcAddBtn" class="an-primary">+ Add service</button>
+                    </div>
+                </div>
+
+                <div id="svcMessage" class="an-error" role="alert" hidden></div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Price (KES)</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+
+                            </tr>
+                        </thead>
+                        <tbody id="svcTableBody"></tbody>
+                    </table>
+                </div>
+
+                <dialog id="svcDialog" class="an-dialog">
+                    <form id="svcForm" method="dialog">
+                        <h3 id="svcDialogTitle">Add service</h3>
+
+                        <label for="svcTitle">Title</label>
+                        <input id="svcTitle" maxlength="150" required>
+
+                        <label for="svcDescription">Description</label>
+                        <textarea id="svcDescription" rows="5" maxlength="5000" required></textarea>
+
+                        <label for="svcIcon">Icon (emoji or short text, optional)</label>
+                        <input id="svcIcon" maxlength="100">
+                        <label for="svcPrice">Price (KES, optional)</label>
+<input
+    id="svcPrice"
+    type="number"
+    min="0"
+    max="9999999999.99"
+    step="0.01"
+    placeholder="Leave blank for quotation"
+>
+
+                        <label for="svcStatus">Status</label>
+                        <select id="svcStatus">
+                            <option value="active">Active (visible)</option>
+                            <option value="inactive">Inactive (hidden)</option>
+                        </select>
+
+                        <p id="svcFormError" class="an-error" role="alert" hidden></p>
+
+                        <div class="an-dialog-actions">
+                            <button type="button" id="svcCancel">Cancel</button>
+                            <button type="submit" class="an-primary" id="svcSave">Save</button>
+                        </div>
+                    </form>
+                </dialog>
+            </section>
+<!-- HOMEPAGE UPDATES -->
+<section id="updatesView" class="content-view" hidden>
+    <div class="messages-heading">
+        <div>
+            <p class="admin-section-eyebrow">PUBLIC WEBSITE</p>
+            <h2>Homepage Updates</h2>
+            <p>Create, publish, and manage news or announcements shown on the homepage.</p>
+        </div>
+        <button type="button" id="newHomepageUpdateButton" class="updates-primary-button">
+            Create update
+        </button>
+    </div>
+
+    <div class="homepage-updates-admin-layout">
+        <form id="homepageUpdateForm" class="homepage-update-form" hidden>
+            <input type="hidden" id="homepageUpdateId">
+            <div class="updates-form-heading">
+                <h3 id="homepageUpdateFormHeading">Create an update</h3>
+                <p>Posts are plain text. HTML is not accepted.</p>
+            </div>
+
+            <label for="homepageUpdateTitle">Title</label>
+            <input type="text" id="homepageUpdateTitle" maxlength="160" required>
+
+            <label for="homepageUpdateContent">Update text</label>
+            <textarea id="homepageUpdateContent" rows="7" maxlength="12000" required></textarea>
+
+            <label for="homepageUpdateMedia">Image or video (optional)</label>
+            <input
+                type="file"
+                id="homepageUpdateMedia"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+            >
+            <small class="updates-upload-help">
+                PNG, JPEG, or WebP images (up to 8 MB), or MP4/WebM video (up to 50 MB).
+            </small>
+            <div id="homepageUpdateMediaPreview" class="homepage-update-media-preview" hidden></div>
+            <label id="homepageUpdateRemoveMediaLabel" class="updates-remove-media" hidden>
+                <input type="checkbox" id="homepageUpdateRemoveMedia">
+                Remove the current media
+            </label>
+
+            <label class="updates-publish-option">
+                <input type="checkbox" id="homepageUpdatePublished" checked>
+                Publish on the homepage
+            </label>
+            <div class="updates-form-actions">
+                <button type="submit" id="saveHomepageUpdateButton" class="updates-primary-button">Publish update</button>
+                <button type="button" id="cancelHomepageUpdateButton" class="updates-secondary-button">Cancel</button>
+            </div>
+            <p id="homepageUpdateResponse" class="updates-admin-response" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="homepage-update-roster" aria-labelledby="homepageUpdateRosterHeading">
+            <div class="updates-roster-heading">
+                <div>
+                    <h3 id="homepageUpdateRosterHeading">Published and draft updates</h3>
+                    <p>Use the controls on each post to edit, publish, unpublish, or delete it.</p>
+                </div>
+                <button type="button" id="refreshHomepageUpdatesButton" class="updates-secondary-button">Refresh</button>
+            </div>
+            <div id="homepageUpdatesAdminList" class="homepage-updates-admin-list" aria-live="polite">
+                <p>Updates will appear here.</p>
+            </div>
+        </section>
+    </div>
+</section>
+
+<!-- ADMINISTRATOR MANAGEMENT -->
+<section id="administratorsView" class="content-view" hidden>
+
+    <div class="messages-heading">
+        <div>
+            <h2>Administrator Management</h2>
+            <p>Manage administrator access, responsibilities, and account status.</p>
+        </div>
+    </div>
+
+    <div class="admin-management-section">
+
+        <div class="admin-management-toolbar">
+            <div>
+                <p class="admin-section-eyebrow">ACCESS CONTROL</p>
+                <h3>Administrator access</h3>
+                <p>Review administrator accounts and manage delegated access.</p>
+            </div>
+            <button
+                type="button"
+                id="toggleCreateAdminButton"
+                class="admin-add-button"
+                aria-expanded="false"
+                aria-controls="createAdminPanel"
+            >
+                + Add Administrator
+            </button>
+        </div>
+
+        <div id="createAdminPanel" class="admin-create-panel" hidden>
+
+            <div class="admin-subsection-heading">
+                <div>
+                    <h3>Create delegated administrator</h3>
+                    <p>Set the account details and choose the work this administrator can access.</p>
+                </div>
+            </div>
+
+            <form id="createAdminForm">
+
+                <div class="admin-identity-fields">
+                    <div class="admin-form-field">
+                        <label for="newAdminName">Full name</label>
+                        <input type="text" id="newAdminName" required maxlength="150" autocomplete="name">
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="newAdminEmail">Email address</label>
+                        <input type="email" id="newAdminEmail" required maxlength="254" autocomplete="email">
+                    </div>
+                </div>
+
+                <fieldset class="admin-permissions">
+                    <legend>Assign permissions</legend>
+                    <div class="admin-permissions-grid">
+                        <label><input type="checkbox" name="adminPermission" value="manage_messages"> Manage Messages</label>
+                        <label><input type="checkbox" name="adminPermission" value="manage_users"> Manage Users</label>
+                        <label><input type="checkbox" name="adminPermission" value="manage_testimonials"> Manage Testimonials</label>
+                        <label><input type="checkbox" name="adminPermission" value="manage_contributions"> Manage Contributions</label>
+                        <label><input type="checkbox" name="adminPermission" value="manage_services"> Manage Services</label>
+                        <label><input type="checkbox" name="adminPermission" value="manage_updates"> Manage Updates</label>
+                        <label><input type="checkbox" name="adminPermission" value="view_analytics"> View Analytics</label>
+                    </div>
+                </fieldset>
+
+                <div class="admin-form-actions">
+                    <button type="submit">Create Administrator</button>
+                    <button type="button" id="cancelCreateAdminButton">Cancel</button>
+                </div>
+
+                <p id="createAdminResponse" role="status" aria-live="polite"></p>
+
+            </form>
+        </div>
+
+        <section class="admin-roster-card" aria-labelledby="adminRosterHeading">
+            <div class="admin-subsection-heading">
+                <div>
+                    <h3 id="adminRosterHeading">Administrator roster</h3>
+                    <p>Manage permissions, account status, invitations, and access.</p>
+                </div>
+            </div>
+
+            <div id="administratorsTableContainer">
+                <p>Administrator records will appear here.</p>
+            </div>
+        </section>
+
+    </div>
+
+</section>
+            <!-- OVERVIEW -->
+            <section id="overviewView" class="content-view">
+
+                <div class="welcome-section">
+                    <h2>
+    Welcome back, <span id="welcomeAdminName">Administrator</span>
+    <img
+        id="welcomeAdminBadge"
+        class="welcome-admin-badge"
+        src="../../../assets/badges/admin-grey.svg"
+        alt="Administrator badge"
+        title="Administrator"
+    >
+</h2>
+                    <p>Here is an overview of your contact messages.</p>
+                </div>
+
+                <div class="statistics-grid">
+
+                    <article class="stat-card" data-permission="manage_messages">
+                        <span>Total Messages</span>
+                        <strong id="totalMessages">0</strong>
+                    </article>
+
+                    <article class="stat-card" data-permission="manage_messages">
+                        <span>Unread</span>
+                        <strong id="unreadMessages">0</strong>
+                    </article>
+
+                    <article class="stat-card" data-permission="manage_messages">
+                        <span>Read</span>
+                        <strong id="readMessages">0</strong>
+                    </article>
+
+                    <article class="stat-card" data-permission="manage_messages">
+                        <span>Replied</span>
+                        <strong id="repliedMessages">0</strong>
+                    </article>
+
+                    <article class="stat-card" data-permission="manage_messages">
+                        <span>Archived</span>
+                        <strong id="archivedMessages">0</strong>
+                    </article>
+
+                    <article class="stat-card" data-permission="manage_contributions">
+                        <span>Successful Contributions (KES)</span>
+                        <strong id="totalContributions">0</strong>
+                        <small id="contributionCount">0 successful payments</small>
+                    </article>
+
+                </div>
+
+                <div class="recent-messages" data-permission="manage_messages">
+
+                    <div class="section-heading">
+                        <h2>Recent Messages</h2>
+
+                        <button type="button" class="text-button"
+                            data-view="messages">
+                            View All
+                        </button>
+                    </div>
+
+                    <div id="recentMessagesContainer"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CONTACT MESSAGES -->
+            <section id="messagesView" class="content-view" hidden>
+
+                <div class="messages-heading">
+                    <div>
+                        <h2>Contact Messages</h2>
+                        <p>View and manage messages submitted through your website.</p>
+                    </div>
+                </div>
+
+                <div class="message-filters">
+
+                    <input
+                        type="search"
+                        id="searchMessages"
+                        placeholder="Search name, email or message..."
+                    >
+
+                    <select id="statusFilter">
+                        <option value="">All Messages</option>
+                        <option value="unread">Unread</option>
+                        <option value="read">Read</option>
+                        <option value="replied">Replied</option>
+                        <option value="archived">Archived</option>
+                    </select>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="messagesTableBody">
+                            <tr>
+                                <td colspan="5">Loading messages...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="pagination">
+
+                    <button type="button" id="previousPage">
+                        Previous
+                    </button>
+
+                    <span id="pageInformation">Page 1</span>
+
+                    <button type="button" id="nextPage">
+                        Next
+                    </button>
+
+                </div>
+
+            </section>
+            <!-- REGISTERED USERS -->
+<section id="usersView" class="content-view" hidden>
+
+    <div class="messages-heading">
+        <div>
+            <h2>Registered Users</h2>
+            <p>View and manage visitor accounts on your portfolio.</p>
+        </div>
+    </div>
+
+    <div class="message-filters">
+
+        <input
+            type="search"
+            id="searchUsers"
+            placeholder="Search name or email..."
+        >
+
+        <select id="userStatusFilter">
+            <option value="all">All Users</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+        </select>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Date Registered</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="usersTableBody">
+                <tr>
+                    <td colspan="5">Loading registered users...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="pagination">
+
+        <button type="button" id="previousUsersPage">
+            Previous
+        </button>
+
+        <span id="usersPageInformation">Page 1</span>
+
+        <button type="button" id="nextUsersPage">
+            Next
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- CONTRIBUTION MANAGEMENT -->
+<section id="contributionsView" class="content-view" hidden>
+
+    <div class="messages-heading">
+        <div>
+            <h2>Contributions</h2>
+            <p>Track confirmed contributions from M-Pesa Daraja and Paystack.</p>
+        </div>
+    </div>
+
+    <div class="statistics-grid contribution-statistics">
+        <article class="stat-card">
+            <span>Successful Amount (KES)</span>
+            <strong id="contributionsTotal">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>Successful Payments</span>
+            <strong id="contributionsSuccessfulCount">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>Pending Payments</span>
+            <strong id="contributionsPendingCount">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>Failed Payments</span>
+            <strong id="contributionsFailedCount">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>M-Pesa Daraja (KES)</span>
+            <strong id="contributionsDarajaTotal">0</strong>
+            <small id="contributionsDarajaCount">0 payments</small>
+        </article>
+        <article class="stat-card">
+            <span>Paystack (KES)</span>
+            <strong id="contributionsPaystackTotal">0</strong>
+            <small id="contributionsPaystackCount">0 payments</small>
+        </article>
+    </div>
+
+    <div class="message-filters contribution-filters">
+        <input
+            type="search"
+            id="searchContributions"
+            placeholder="Search email, reference or M-Pesa receipt..."
+        >
+
+        <select id="contributionStatusFilter">
+            <option value="all">All statuses</option>
+            <option value="success">Successful</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="abandoned">Abandoned</option>
+        </select>
+
+        <select id="contributionProviderFilter">
+            <option value="all">All payment methods</option>
+            <option value="daraja">M-Pesa Daraja</option>
+            <option value="paystack">Paystack</option>
+        </select>
+    </div>
+
+    <div class="table-container contribution-table-container">
+        <table class="contribution-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Contributor</th>
+                    <th>Phone</th>
+                    <th>Amount</th>
+                    <th>Provider</th>
+                    <th>Payment Status</th>
+                    <th>M-Pesa Receipt</th>
+                    <th>Email Receipt</th>
+                    <th>Reference</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="contributionsTableBody">
+                <tr><td colspan="10">Loading contributions...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <button type="button" id="previousContributionsPage">Previous</button>
+        <span id="contributionsPageInformation">Page 1</span>
+        <button type="button" id="nextContributionsPage">Next</button>
+    </div>
+
+</section>
+
+
+<!-- TESTIMONIAL MANAGEMENT -->
+<section id="testimonialsView" class="content-view" hidden>
+
+    <div class="messages-heading">
+        <div>
+            <h2>Testimonials</h2>
+            <p>Review, approve, and reject visitor testimonials.</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Author</th>
+                    <th>Email</th>
+                    <th>Position</th>
+                    <th>Testimonial</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="testimonialsTableBody">
+                <tr>
+                    <td colspan="7">Loading testimonials...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- SUPER ADMIN SETTINGS -->
+<section id="settingsView" class="content-view" hidden>
+
+    <div class="messages-heading">
+        <div>
+            <h2>Super Admin Settings</h2>
+            <p>Manage account security and public homepage settings.</p>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <div class="settings-section-heading">
+            <p class="settings-section-eyebrow">ACCOUNT</p>
+            <h3>Security and recovery</h3>
+            <p>Update your administrator password or request a secure recovery link.</p>
+        </div>
+        <div class="settings-grid">
+
+        <!-- CHANGE PASSWORD CARD -->
+        <div class="settings-card">
+
+            <div class="settings-card-heading">
+                <span class="settings-icon">&#x1F512;</span>
+                <div>
+                    <h3>Change Password</h3>
+                    <p>Update your current administrator password.</p>
+                </div>
+            </div>
+
+            <form id="adminChangePasswordForm" class="settings-form">
+
+                <div class="settings-field">
+                    <label for="adminCurrentPassword">Current Password</label>
+                    <input
+                        type="password"
+                        id="adminCurrentPassword"
+                        autocomplete="current-password"
+                        placeholder="Enter current password"
+                        required
+                    >
+                </div>
+
+                <div class="settings-field">
+                    <label for="adminNewPassword">New Password</label>
+                    <input
+                        type="password"
+                        id="adminNewPassword"
+                        minlength="12"
+                        autocomplete="new-password"
+                        placeholder="At least 12 characters"
+                        required
+                    >
+                    <small>Use at least 12 characters.</small>
+                </div>
+
+                <div class="settings-field">
+                    <label for="adminConfirmPassword">Confirm New Password</label>
+                    <input
+                        type="password"
+                        id="adminConfirmPassword"
+                        minlength="12"
+                        autocomplete="new-password"
+                        placeholder="Repeat new password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="settings-primary-button">
+                    Change Password
+                </button>
+
+                <p
+                    id="adminChangePasswordResponse"
+                    class="settings-response"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+        </div>
+
+        <!-- PASSWORD RECOVERY CARD -->
+        <div class="settings-card">
+
+            <div class="settings-card-heading">
+                <span class="settings-icon">&#x1F4E7;</span>
+                <div>
+                    <h3>Password Recovery</h3>
+                    <p>Request a secure recovery link by email.</p>
+                </div>
+            </div>
+
+            <div class="settings-info">
+                If you cannot remember your administrator password,
+                request a time-limited recovery link sent to your
+                registered administrator email address.
+            </div>
+
+            <form id="adminForgotPasswordForm" class="settings-form">
+
+                <div class="settings-field">
+                    <label for="adminRecoveryEmail">Administrator Email</label>
+                    <input
+                        type="email"
+                        id="adminRecoveryEmail"
+                        autocomplete="email"
+                        placeholder="Your registered email"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="settings-primary-button">
+                    Send Password Reset Link
+                </button>
+
+                <p
+                    id="adminForgotPasswordResponse"
+                    class="settings-response"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+        </div>
+
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-heading">
+                <p class="settings-section-eyebrow">PUBLIC WEBSITE</p>
+                <h3>Branding and contact details</h3>
+                <p>Manage the links, logo, and location displayed to website visitors.</p>
+            </div>
+            <div class="settings-grid settings-grid-website">
+
+        <!-- WEBSITE SOCIAL LINKS -->
+        <div class="settings-card">
+            <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true">&#x1F517;</span>
+                <div>
+                    <h3>Homepage Social Links</h3>
+                    <p>Update or clear the links shown on the public homepage.</p>
+                </div>
+            </div>
+
+            <form id="adminSiteSocialForm" class="settings-form">
+                <div class="settings-field">
+                    <label for="siteFacebookUrl">Facebook URL</label>
+                    <input type="url" id="siteFacebookUrl" autocomplete="url" placeholder="https://facebook.com/your-page">
+                </div>
+                <div class="settings-field">
+                    <label for="siteXUrl">X URL</label>
+                    <input type="url" id="siteXUrl" autocomplete="url" placeholder="https://x.com/your-profile">
+                </div>
+                <div class="settings-field">
+                    <label for="siteTikTokUrl">TikTok URL</label>
+                    <input type="url" id="siteTikTokUrl" autocomplete="url" placeholder="https://tiktok.com/@your-profile">
+                </div>
+                <div class="settings-field">
+                    <label for="siteLinkedInUrl">LinkedIn URL</label>
+                    <input type="url" id="siteLinkedInUrl" autocomplete="url" placeholder="https://linkedin.com/in/your-profile">
+                </div>
+                <button type="submit" class="settings-primary-button">Save Social Links</button>
+                <p id="adminSiteSocialResponse" class="settings-response" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+
+        <!-- WEBSITE LOGO -->
+        <div class="settings-card">
+            <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true">&#x1F3A8;</span>
+                <div>
+                    <h3>Website Logo</h3>
+                    <p>Upload a logo for public pages and the admin panel.</p>
+                </div>
+            </div>
+
+            <div class="site-logo-preview" aria-live="polite">
+                <span id="siteLogoPlaceholder">MSW</span>
+                <img id="siteLogoPreview" alt="Current website logo" hidden>
+            </div>
+            <p class="settings-info">PNG, JPEG, or WebP; maximum 4 MB and 4000 × 4000 pixels. If no logo is uploaded, the MSW mark remains in use.</p>
+            <form id="adminSiteLogoForm" class="settings-form">
+                <div class="settings-field">
+                    <label for="siteLogoFile">Choose a logo image</label>
+                    <input type="file" id="siteLogoFile" accept="image/png,image/jpeg,image/webp" required>
+                </div>
+                <button type="submit" class="settings-primary-button">Upload and Publish Logo</button>
+                <button type="button" id="removeSiteLogoButton" class="settings-secondary-button" hidden>Restore MSW Placeholder</button>
+                <p id="adminSiteLogoResponse" class="settings-response" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+
+        <!-- MAP LOCATION -->
+        <div class="settings-card">
+            <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true">&#x1F4CD;</span>
+                <div>
+                    <h3>Map Location</h3>
+                    <p>Change the location text and its homepage map.</p>
+                </div>
+            </div>
+
+            <form id="adminSiteMapForm" class="settings-form">
+                <div class="settings-field">
+                    <label for="siteMapLocation">Address or place name</label>
+                    <input type="text" id="siteMapLocation" maxlength="300" required placeholder="City, street, or place name">
+                    <small>This updates the public address and Google Maps embed.</small>
+                </div>
+                <button type="submit" class="settings-primary-button">Save Map Location</button>
+                <p id="adminSiteMapResponse" class="settings-response" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-heading">
+                <p class="settings-section-eyebrow">PUBLISHING</p>
+                <h3>Homepage content</h3>
+                <p>Choose which cards and support sections are visible on the homepage.</p>
+            </div>
+            <div class="settings-grid settings-grid-single">
+
+        <!-- HOMEPAGE PUBLISHING -->
+        <div class="settings-card">
+            <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true">&#x1F4E2;</span>
+                <div>
+                    <h3>Homepage Content</h3>
+                    <p>Publish or unpublish homepage cards and sections.</p>
+                </div>
+            </div>
+
+            <form id="adminSiteVisibilityForm" class="settings-form">
+                <fieldset class="site-visibility-options">
+                    <legend>Visible on the homepage</legend>
+                    <label><input type="checkbox" name="homepageSection" value="about" checked> About</label>
+                    <label><input type="checkbox" name="homepageSection" value="services" checked> Services</label>
+                    <label><input type="checkbox" name="homepageSection" value="pricing" checked> Pricing</label>
+                    <label><input type="checkbox" name="homepageSection" value="updates" checked> Updates</label>
+                    <label><input type="checkbox" name="homepageSection" value="testimonials" checked> Testimonials</label>
+                    <label><input type="checkbox" name="homepageSection" value="contact" checked> Contact</label>
+                    <label><input type="checkbox" name="homepageSection" value="account" checked> Create Account</label>
+                    <label><input type="checkbox" name="homepageSection" value="support" checked> Buy Me a Coffee</label>
+                    <label><input type="checkbox" name="homepageSection" value="social" checked> Social Links</label>
+                </fieldset>
+                <button type="submit" class="settings-primary-button">Save Homepage Visibility</button>
+                <p id="adminSiteVisibilityResponse" class="settings-response" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+        </main>
+
+    </div>
+
+
+    <!-- CONTRIBUTION DETAILS MODAL -->
+<div id="contributionDetailsModal"
+    class="contribution-details-modal"
+    hidden>
+
+    <div class="contribution-details-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contributionDetailsTitle">
+
+        <div class="contribution-details-header">
+            <div>
+                <span class="contribution-details-eyebrow">PAYMENT RECORD</span>
+                <h2 id="contributionDetailsTitle">Contribution Details</h2>
+                <p>Complete information for this contribution.</p>
+            </div>
+
+            <button type="button"
+                id="closeContributionDetails"
+                class="contribution-details-close"
+                aria-label="Close contribution details">
+                &times;
+            </button>
+        </div>
+
+        <div id="contributionDetailsBody"
+            class="contribution-details-grid">
+        </div>
+
+        <div class="contribution-details-footer">
+            <span>MSW Contributions Dashboard</span>
+            <button type="button"
+                id="closeContributionDetailsFooter"
+                class="contribution-details-done">
+                Done
+            </button>
+        </div>
+
+    </div>
+</div>
+<!-- MESSAGE DETAILS MODAL -->
+    <div id="messageModal" class="modal" hidden>
+        <div class="modal-content">
+
+            <button type="button" id="closeModal" class="close-modal">
+                &times;
+            </button>
+
+            <h2>Message Details</h2>
+
+            <div id="messageDetails"></div>
+
+            <!-- EMAIL REPLY HISTORY -->
+            <section class="reply-history-section">
+                <h3>Reply History</h3>
+                <div id="replyHistory">
+                    <p>Loading reply history...</p>
+                </div>
+            </section>
+
+            <!-- EMAIL REPLY FORM -->
+            <section class="reply-form-section">
+                <h3>Send Email Reply</h3>
+
+                <form id="replyForm">
+
+                    <label for="replyRecipient">Recipient Email</label>
+                    <input
+                        type="email"
+                        id="replyRecipient"
+                        readonly
+                        required
+                    >
+
+                    <label for="replySubject">Subject</label>
+                    <input
+                        type="text"
+                        id="replySubject"
+                        maxlength="255"
+                        required
+                    >
+
+                    <label for="replyBody">Your Reply</label>
+                    <textarea
+                        id="replyBody"
+                        rows="7"
+                        maxlength="10000"
+                        placeholder="Write your response here..."
+                        required
+                    ></textarea>
+
+                    <button type="submit" id="sendReplyButton">
+                        Send Email Reply
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- EXISTING MESSAGE ACTIONS -->
+            <div class="modal-actions">
+
+                <button type="button" id="markReadButton">
+                    Mark as Read
+                </button>
+
+                <button type="button" id="markRepliedButton">
+                    Mark as Replied
+                </button>
+
+                <button type="button" id="archiveButton">
+                    Archive
+                </button>
+
+                <button type="button" id="deleteButton">
+                    Delete Permanently
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+</html>

@@ -1,0 +1,181 @@
+/* =========================================
+   MSW SHARED NOTIFICATIONS
+========================================= */
+
+.msw-toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(390px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.msw-toast {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 16px;
+    border: 1px solid #d1d5db;
+    border-left: 5px solid #64748b;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: auto;
+    animation: msw-toast-in 0.2s ease-out;
+}
+
+.msw-toast-success { border-left-color: #16a34a; }
+.msw-toast-error { border-left-color: #dc2626; }
+.msw-toast-warning { border-left-color: #d97706; }
+.msw-toast-info { border-left-color: #2563eb; }
+
+.msw-toast-close {
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.msw-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.65);
+}
+
+.msw-dialog {
+    width: min(440px, 100%);
+    padding: 25px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.msw-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.msw-dialog p {
+    margin: 0;
+    line-height: 1.6;
+    color: #4b5563;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.msw-dialog-input {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    margin-top: 16px;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.msw-dialog-input:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+body.dark-mode .msw-dialog-input {
+    background: #111827;
+    color: #f9fafb;
+    border-color: #6b7280;
+}
+
+.msw-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.msw-dialog-actions button {
+    min-height: 42px;
+    padding: 9px 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.msw-dialog-cancel {
+    background: #ffffff;
+    color: #374151;
+}
+
+.msw-dialog-confirm {
+    background: #1d4ed8;
+    border-color: #1d4ed8 !important;
+    color: #ffffff;
+}
+
+.msw-dialog-danger {
+    background: #b91c1c;
+    border-color: #b91c1c !important;
+}
+
+.msw-toast button:focus-visible,
+.msw-dialog button:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+@keyframes msw-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .msw-toast {
+        animation: none;
+    }
+}
+
+body.dark-mode .msw-toast,
+body.dark-mode .msw-dialog {
+    background: #1f2937;
+    color: #f9fafb;
+    border-color: #4b5563;
+}
+
+body.dark-mode .msw-dialog p {
+    color: #d1d5db;
+}
+
+body.dark-mode .msw-dialog-cancel {
+    background: #374151;
+    color: #f9fafb;
+    border-color: #6b7280;
+}

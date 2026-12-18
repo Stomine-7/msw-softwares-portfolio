@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read the latest news, announcements, and project updates from Mark Stomine.">
+    <title>Updates | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="site.css">
+    <script src="js/config.js"></script>
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/site-updates.js" defer></script>
+    <script src="js/site-theme.js" defer></script>
+</head>
+<body data-page="updates">
+    <header class="site-header">
+        <a href="index.html" class="site-brand" aria-label="Mark Stomine homepage">
+            <span class="site-brand-mark" data-site-logo-mark="MSW">MSW</span>
+            <span class="site-brand-text">
+                <strong>MARK STOMINE</strong>
+                <small>SOFTWARE DEVELOPER</small>
+            </span>
+        </a>
+        <nav class="primary-navigation" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="updates.html" aria-current="page">Updates</a>
+            <a href="testimonials.html">Testimonials</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="header-actions">
+            <a href="login.html" class="header-login">Login</a>
+            <a href="register.html" class="header-register">Create Account</a>
+            <button id="darkModeToggle" class="dark-mode-toggle"
+                type="button" aria-label="Enable dark mode" title="Switch to dark mode">&#127769;</button>
+        </div>
+    </header>
+
+    <main class="content-page">
+        <header class="page-intro">
+            <p class="eyebrow">NEWS AND ANNOUNCEMENTS</p>
+            <h1>Updates</h1>
+            <p>News, announcements, and recent work from Mark Stomine.</p>
+        </header>
+
+        <section
+            id="updates"
+            class="content-card"
+            data-homepage-section="updates"
+            aria-labelledby="updates-feed-heading"
+            hidden
+        >
+            <div class="updates-heading">
+                <p class="updates-eyebrow">LATEST NEWS</p>
+                <h2 id="updates-feed-heading">Latest updates</h2>
+                <p>Updates published by the site administrators.</p>
+            </div>
+            <div id="homepage-updates-feed" class="homepage-updates-grid" aria-live="polite">
+                <p class="updates-loading">Loading updates...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        <p>&copy; <span class="copyright-year"></span> Mark Stomine. All rights reserved.</p>
+        <p><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a></p>
+    </footer>
+    <script>document.querySelector(".copyright-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

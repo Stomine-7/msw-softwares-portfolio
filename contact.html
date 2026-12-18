@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact Mark Stomine about a project, question or collaboration.">
+    <title>Contact | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="site.css">
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/site-theme.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="site-brand" aria-label="Mark Stomine homepage"><span class="site-brand-mark" data-site-logo-mark="MSW">MSW</span><span class="site-brand-text"><strong>MARK STOMINE</strong><small>SOFTWARE DEVELOPER</small></span></a>
+        <nav class="primary-navigation" aria-label="Main navigation">
+            <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a><a href="updates.html">Updates</a><a href="testimonials.html">Testimonials</a><a href="contact.html" aria-current="page">Contact</a>
+        </nav>
+        <div class="header-actions"><a href="login.html" class="header-login">Login</a><a href="register.html" class="header-register">Create Account</a><button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Enable dark mode" title="Switch to dark mode">&#127769;</button></div>
+    </header>
+    <main class="content-page">
+        <header class="page-intro"><p class="eyebrow">LET'S TALK</p><h1>Contact</h1><p>Have a project, question or business opportunity? Send a message and I'll get back to you.</p></header>
+        <div class="contact-layout">
+            <section class="content-card">
+                <h2>Send a message</h2>
+                <form id="contactForm">
+                    <label for="contactName">Name</label>
+                    <input type="text" id="contactName" name="name" autocomplete="name" required>
+                    <label for="contactEmail">Email</label>
+                    <input type="email" id="contactEmail" name="email" autocomplete="email" required>
+                    <label for="subject">Subject</label>
+                    <select id="subject" name="subject" required>
+                        <option value="">Select a subject</option>
+                        <option value="web-development">Website Development</option>
+                        <option value="software-development">Software Development</option>
+                        <option value="technical-support">Technical Support</option>
+                        <option value="general-inquiry">General Inquiry</option>
+                    </select>
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="6" required></textarea>
+                    <label><span><input type="checkbox" name="newsletter" value="yes"> I want to receive updates and news.</span></label>
+                    <input type="submit" value="Send Message">
+                </form>
+                <div id="contactResponse" role="status" aria-live="polite"></div>
+            </section>
+            <section class="content-card">
+                <h2>Location</h2>
+                <address data-site-map-address>Uganda Road, Kisumu Street, Eldoret, Kenya</address>
+                <div class="location-map">
+                    <iframe data-site-map-frame src="https://www.google.com/maps?q=Uganda+Road,+Kisumu+Street,+Eldoret,+Kenya&output=embed" height="350" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Location map"></iframe>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="page-footer"><p>&copy; <span class="copyright-year"></span> Mark Stomine. All rights reserved.</p><p><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a></p></footer>
+    <script src="js/config.js"></script><script src="js/contact.js" defer></script>
+    <script>document.querySelector(".copyright-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

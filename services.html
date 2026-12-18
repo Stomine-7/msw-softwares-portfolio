@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore software, web and technical services offered by Mark Stomine.">
+    <title>Services | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="site.css">
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/site-theme.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="site-brand" aria-label="Mark Stomine homepage"><span class="site-brand-mark" data-site-logo-mark="MSW">MSW</span><span class="site-brand-text"><strong>MARK STOMINE</strong><small>SOFTWARE DEVELOPER</small></span></a>
+        <nav class="primary-navigation" aria-label="Main navigation">
+            <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html" aria-current="page">Services</a>
+            <a href="pricing.html">Pricing</a><a href="updates.html">Updates</a><a href="testimonials.html">Testimonials</a><a href="contact.html">Contact</a>
+        </nav>
+        <div class="header-actions"><a href="login.html" class="header-login">Login</a><a href="register.html" class="header-register">Create Account</a><button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Enable dark mode" title="Switch to dark mode">&#127769;</button></div>
+    </header>
+    <main class="content-page">
+        <header class="page-intro"><p class="eyebrow">WHAT I CAN HELP WITH</p><h1>Services</h1><p>Technology-focused support for individuals and businesses looking to improve their digital operations.</p></header>
+        <section class="content-card">
+            <h2>Practical digital solutions</h2>
+            <ul id="services-list" class="service-list">
+                <li><strong>Website Design and Development</strong></li>
+                <li><strong>Software Development</strong></li>
+                <li><strong>Database Design and Management</strong></li>
+                <li><strong>Technical Support</strong></li>
+                <li><strong>Software Security Solutions</strong></li>
+                <li><strong>Document Preparation and Formatting</strong></li>
+            </ul>
+            <p>Have a project in mind? <a href="contact.html">Tell me about it</a> and we can discuss the best approach.</p>
+        </section>
+    </main>
+    <footer class="page-footer"><p>&copy; <span class="copyright-year"></span> Mark Stomine. All rights reserved.</p><p><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a></p></footer>
+    <script src="js/config.js"></script><script src="js/services.js"></script>
+    <script>document.querySelector(".copyright-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

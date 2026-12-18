@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn about Mark Stomine, a software developer interested in practical digital solutions.">
+    <title>About | Mark Stomine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="site.css">
+    <script src="js/config.js"></script>
+    <script src="js/site-settings.js" defer></script>
+    <script src="js/site-theme.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="site-brand" aria-label="Mark Stomine homepage">
+            <span class="site-brand-mark" data-site-logo-mark="MSW">MSW</span>
+            <span class="site-brand-text"><strong>MARK STOMINE</strong><small>SOFTWARE DEVELOPER</small></span>
+        </a>
+        <nav class="primary-navigation" aria-label="Main navigation">
+            <a href="index.html">Home</a><a href="about.html" aria-current="page">About</a>
+            <a href="services.html">Services</a><a href="pricing.html">Pricing</a>
+            <a href="updates.html">Updates</a>
+            <a href="testimonials.html">Testimonials</a><a href="contact.html">Contact</a>
+        </nav>
+        <div class="header-actions"><a href="login.html" class="header-login">Login</a><a href="register.html" class="header-register">Create Account</a><button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Enable dark mode" title="Switch to dark mode">&#127769;</button></div>
+    </header>
+    <main class="content-page">
+        <header class="page-intro">
+            <p class="eyebrow">GET TO KNOW ME</p>
+            <h1>About Me</h1>
+            <p>Technology, creativity and practical problem-solving are at the heart of what I do.</p>
+        </header>
+        <section class="content-card">
+            <h2>Hello, I'm Mark.</h2>
+            <p>Welcome to my personal portfolio. I am an aspiring software developer passionate about technology, innovation and problem-solving.</p>
+            <p>I am interested in software engineering, web development, cybersecurity and the application of technology to solve real-world problems.</p>
+            <p>My goal is to develop practical digital solutions that make work easier, improve productivity and create opportunities.</p>
+            <a class="hero-button" href="contact.html">Let's connect</a>
+        </section>
+        <section class="content-card content-card-grid" aria-label="Areas of interest">
+            <article class="content-tile"><h2>Software</h2><p>Building useful tools with a focus on clarity, reliability and real needs.</p></article>
+            <article class="content-tile"><h2>Web</h2><p>Creating accessible, responsive experiences for the people who use them.</p></article>
+            <article class="content-tile"><h2>Technology</h2><p>Exploring practical ways technology can solve everyday challenges.</p></article>
+        </section>
+    </main>
+    <footer class="page-footer"><p>&copy; <span class="copyright-year"></span> Mark Stomine. All rights reserved.</p><p><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a></p></footer>
+    <script>document.querySelector(".copyright-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
