@@ -24,5 +24,5 @@ window.MSW_API_ORIGIN = (() => {
         return `${window.location.protocol}//${host}:3000`;
     }
 
-    return "";
+    return "https://msw-softwares-api.onrender.com";
 })();
