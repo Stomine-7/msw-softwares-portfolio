@@ -12,6 +12,26 @@
             : null;
     }
 
+    function updateSiteFavicon(logoUrl) {
+        let favicon = document.querySelector('link[rel="icon"]');
+
+        if (!favicon) {
+            favicon = document.createElement("link");
+            favicon.rel = "icon";
+            document.head.appendChild(favicon);
+        }
+
+        if (logoUrl) {
+            favicon.type = "image/webp";
+            favicon.href = logoUrl.href;
+        } else {
+            favicon.type = "image/svg+xml";
+            favicon.href = window.location.pathname.startsWith("/admin")
+                ? "/assets/favicon.svg"
+                : "favicon.svg";
+        }
+    }
+
     function applySettings(settings) {
         window.MSWPublicSiteSettings = settings;
         const logoPath = safeLogoUrl(settings.logoUrl);
@@ -22,6 +42,7 @@
             )
             : null;
         if (logoUrl) logoUrl.searchParams.set("v", "2");
+        updateSiteFavicon(logoUrl);
 
         document.querySelectorAll("[data-site-logo-mark]").forEach(mark => {
             const fallback = mark.dataset.siteLogoMark || "MSW";
