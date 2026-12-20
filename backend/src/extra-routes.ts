@@ -319,7 +319,7 @@ export function createExtraRouter(deps: ExtraRouteDependencies): Router {
             }
 
             const invitationLink =
-                `${frontendUrl}/admin-password.html?token=${token}`;
+                `${frontendUrl}/admin-setup-password.html?token=${token}`;
 
             const { error: emailError } = await deps.resend.emails.send({
                 from: deps.fromEmail,
@@ -478,7 +478,7 @@ export function createExtraRouter(deps: ExtraRouteDependencies): Router {
             }
 
             const invitationLink =
-                `${frontendUrl}/admin-password.html?token=${token}`;
+                `${frontendUrl}/admin-setup-password.html?token=${token}`;
 
             const { error: emailError } = await deps.resend.emails.send({
                 from: deps.fromEmail,
